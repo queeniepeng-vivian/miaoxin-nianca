@@ -260,6 +260,7 @@
     <h2 style="margin-top:22px">匯款資訊</h2>
     <p style="margin:0 0 8px">應付金額 <span class="pay-amt" id="dTotal"></span></p>
     <div class="bank" id="bankBox"></div>
+    <p class="formerr" id="payeeLine" style="margin:0 0 8px"></p>
     <p class="note" id="payNote"></p>
 
     <div id="dReportWrap">
@@ -299,6 +300,18 @@
       <button class="btn ghost" type="button" id="cfBack">回去修改</button>
       <button class="btn" type="button" id="cfSend">送出訂單</button>
     </div>
+  </div>
+</div>
+
+<!-- 匯款前確認戶名 -->
+<div class="sheet-bg" id="payeeBg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="payeeTitle">
+    <h2 id="payeeTitle">匯款前，請先確認收款戶名</h2>
+    <p style="margin:0 0 10px">年菜的款項請匯到這個帳戶：</p>
+    <div class="bank" id="payeeBox"></div>
+    <p class="formerr" style="font-size:16.5px">轉帳時，你的銀行畫面顯示的戶名應該是「<span id="payeeName"></span>」。</p>
+    <p class="note" style="margin:0 0 14px">戶名不一樣的話，請先不要匯款，來電 <a id="payeeTel"></a> 確認。</p>
+    <div class="acts"><button class="btn" type="button" id="payeeOk">我確認了，戶名是「<span id="payeeName2"></span>」</button></div>
   </div>
 </div>
 
@@ -522,11 +535,20 @@ function init(C){
       '<div class="row"><span>帳號</span><b>'+esc(bk.account)+'</b><button class="copy" type="button" data-copy="'+esc(bk.account)+'">複製</button></div>' +
       '<div class="row"><span>戶名</span><b>'+esc(bk.holder)+'</b></div>';
     $('payNote').textContent = C.payNote;
+    $('payeeLine').textContent = '轉帳時顯示的戶名應為「' + bk.holder + '」，不一樣請先不要匯款，來電 ' + C.tel + ' 確認。';
+    $('payeeBox').innerHTML =
+      '<div class="row"><span>銀行</span><b>'+esc(bk.bankName)+'</b></div>' +
+      '<div class="row"><span>帳號</span><b>'+esc(bk.account)+'</b></div>' +
+      '<div class="row"><span>戶名</span><b>'+esc(bk.holder)+'</b></div>';
+    $('payeeName').textContent = bk.holder; $('payeeName2').textContent = bk.holder;
+    $('payeeTel').textContent = C.tel; $('payeeTel').href = 'tel:' + C.tel.replace(/[^0-9]/g,'');
     var f = document.querySelector('[data-report=done] form');
     f.orderId.value = res.orderId; f.phone.value = state.lastOrder.phone; f.last5.value = '';
     f.querySelector('.ok').classList.add('hide'); f.querySelector('.formerr').classList.add('hide');
     show('done');
+    $('payeeBg').classList.add('open'); $('payeeOk').focus();
   }
+  $('payeeOk').addEventListener('click', function(){ $('payeeBg').classList.remove('open'); });
   document.addEventListener('click', function(e){
     var c = e.target.closest('[data-copy]'); if (!c) return;
     var t = c.dataset.copy.replace(/[^0-9]/g,'') || c.dataset.copy;
