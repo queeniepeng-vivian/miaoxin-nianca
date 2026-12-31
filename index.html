@@ -595,7 +595,9 @@ function init(C){
   });
 
   renderSets();
-  show('order');
+  // 網址帶 #report（例如 LINE 選單的「回報匯款」）就直接開回報頁
+  show(location.hash === '#report' ? 'report' : 'order');
+  window.addEventListener('hashchange', function(){ if (location.hash === '#report') show('report'); });
   document.getElementById('loading').remove();
 }
 
