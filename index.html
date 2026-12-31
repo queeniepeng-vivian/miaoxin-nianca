@@ -149,6 +149,20 @@
   .note{font-size:15px;color:var(--ink-soft)}
   .ok{background:#e9f2e6;border-left:4px solid var(--leaf);padding:12px 14px;font-weight:700;margin:0 0 14px}
   .closed{margin:20px;padding:16px;border:2px solid var(--seal);color:var(--seal);font-weight:700;border-radius:4px}
+  .howto{margin:18px 20px 0;padding:14px 16px 6px;background:var(--mist);border-radius:4px}
+  .howto h2{font-size:20px;margin:0 0 8px}
+  .howto ol{list-style:none;margin:0;padding:0;counter-reset:s}
+  .howto li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:16px;line-height:1.45}
+  .howto li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--seal);color:#fff;
+    font-family:var(--serif);font-weight:900;display:grid;place-items:center;font-size:16px;margin-top:-1px}
+  .howto li b{display:block}
+  .howto li span{color:var(--ink-soft);font-size:14.5px}
+  .howto .key{margin:8px 0 10px;font-weight:700;color:var(--seal);font-size:15px}
+  .must{border:2.5px solid var(--seal);border-radius:4px;padding:14px 16px;margin:16px 0 4px;background:#fdf3f2}
+  .must h3{margin:0 0 6px;color:var(--seal);font-family:var(--serif);font-size:21px}
+  .must ol{margin:0;padding-left:22px;font-size:16.5px}
+  .must li{padding:3px 0}
+  .opt{font-weight:400;color:var(--ink-soft);font-size:14px}
   .hide{display:none!important}
   footer{padding:24px 20px;text-align:center;font-size:14px;color:var(--ink-soft)}
   footer a{color:inherit}
@@ -178,6 +192,17 @@
   <main id="vOrder" class="hide">
     <div id="closedNote" class="closed hide"></div>
     <form id="orderForm" novalidate>
+      <div class="howto" aria-labelledby="howtoT">
+        <h2 id="howtoT">怎麼訂？照這 5 步走</h2>
+        <ol>
+          <li><div><b>選套餐</b><span>四菜一湯到七菜一湯，可以訂好幾套</span></div></li>
+          <li><div><b>挑菜、選湯</b><span>按「＋」選菜，同一道可以點兩份；再選一道湯</span></div></li>
+          <li><div><b>填取餐資料，按「確認訂單」送出</b><span>姓名、電話、取餐日期和時段</span></div></li>
+          <li><div><b>截圖訂單編號和匯款帳號</b><span>送出後畫面會出現，請先截圖存起來</span></div></li>
+          <li><div><b>匯款後，回來填「電話＋帳號後五碼」</b><span>掃同一個 QR code，點右上角「已下單？回報匯款」</span></div></li>
+        </ol>
+        <p class="key">做完第 5 步、店家對帳後，訂單才算完成。</p>
+      </div>
       <section>
         <h2><span class="no">1</span>選年菜</h2>
         <p class="hint">先選套餐，再挑菜色和一道湯。同一道菜可以點兩份以上，也可以多訂幾套。</p>
@@ -195,6 +220,10 @@
         <div class="field" id="fPhone">
           <label for="phone">手機或電話</label>
           <input type="tel" id="phone" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0912-345-678">
+        </div>
+        <div class="field" id="fEmail">
+          <label for="email">Email <span class="opt">（選填，填了會寄訂單明細給你）</span></label>
+          <input type="email" id="email" autocomplete="email" inputmode="email" maxlength="100" placeholder="name@example.com">
         </div>
         <div class="field" id="fDate">
           <span class="lbl" id="dateLbl">取餐日期</span>
@@ -217,7 +246,16 @@
   <main id="vDone" class="done hide" aria-live="polite">
     <p class="lead">訂單已送出，你的訂單編號是</p>
     <p class="oid" id="dOid"></p>
-    <p class="note">請截圖這個畫面，取餐時出示訂單編號。</p>
+    <div class="must" role="note">
+      <h3>還沒完成！請做完這 3 件事</h3>
+      <ol>
+        <li><b>現在先截圖這個畫面</b>（訂單編號和匯款帳號都在上面）</li>
+        <li>照下方帳號匯款 <b id="dTotal2"></b></li>
+        <li>匯款後回到這裡，填<b>電話＋帳號後五碼</b>送出</li>
+      </ol>
+      <p class="note" style="margin:8px 0 0">之後才匯款也沒關係：再掃一次 QR code，點右上角「已下單？回報匯款」就能填。取餐時請出示訂單編號。</p>
+    </div>
+    <p class="note hide" id="dMailed"></p>
 
     <h2 style="margin-top:22px">匯款資訊</h2>
     <p style="margin:0 0 8px">應付金額 <span class="pay-amt" id="dTotal"></span></p>
@@ -225,8 +263,8 @@
     <p class="note" id="payNote"></p>
 
     <div id="dReportWrap">
-      <h2 style="margin-top:22px">回報帳號後五碼</h2>
-      <p class="hint">匯完款後填這裡；也可以之後再從頁面上方「已下單？回報匯款」回報。</p>
+      <h2 style="margin-top:22px">匯款後，填這裡</h2>
+      <p class="hint">電話已經幫你填好，匯完款只要填帳號後五碼。</p>
       <div data-report="done"></div>
     </div>
     <p style="margin-top:24px"><button class="btn ghost" type="button" data-go="order">再訂一筆</button></p>
@@ -235,7 +273,7 @@
   <!-- ========== 回報匯款頁 ========== -->
   <main id="vReport" class="done hide">
     <h2>回報匯款</h2>
-    <p class="hint">請填訂單編號、下單時的電話，以及你匯款帳號的後五碼。</p>
+    <p class="hint">填下單時的電話和匯款帳號後五碼就好。同一支電話訂了好幾筆的話，再填訂單編號。</p>
     <div data-report="page"></div>
     <p style="margin-top:20px"><button class="btn ghost" type="button" data-go="order">回到訂購頁</button></p>
   </main>
@@ -266,9 +304,9 @@
 
 <template id="reportTpl">
   <form class="report" novalidate>
-    <div class="field"><label>訂單編號</label><input type="text" name="orderId" placeholder="NY0001" autocapitalize="characters" maxlength="6"></div>
-    <div class="field"><label>下單時的電話</label><input type="tel" name="phone" inputmode="tel" maxlength="20"></div>
+    <div class="field"><label>下單時的電話</label><input type="tel" name="phone" inputmode="tel" maxlength="20" placeholder="0912-345-678"></div>
     <div class="field"><label>匯款帳號後五碼</label><input type="text" name="last5" inputmode="numeric" maxlength="5" placeholder="12345"></div>
+    <div class="field"><label>訂單編號 <span class="opt">（選填，訂了好幾筆才需要）</span></label><input type="text" name="orderId" placeholder="NY0001" autocapitalize="characters" maxlength="6"></div>
     <p class="formerr hide" role="alert"></p>
     <div class="ok hide" role="status"></div>
     <button class="btn" type="submit">送出回報</button>
@@ -411,6 +449,8 @@ function init(C){
     var name = $('name').value.trim(), phone = $('phone').value.trim();
     if (!name) { $('fName').classList.add('err-field'); fail($('fName'), '請填寫訂購人姓名'); }
     if (!/^[0-9+\-\s()]{8,20}$/.test(phone)) { $('fPhone').classList.add('err-field'); fail($('fPhone'), '請填寫正確的電話'); }
+    var em = $('email').value.trim();
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('fEmail').classList.add('err-field'); fail($('fEmail'), 'Email 格式不對（也可以不填）'); }
     if (!state.date) { $('fDate').classList.add('err-field'); fail($('fDate'), '請選擇取餐日期'); }
     if (!state.slot) { $('fSlot').classList.add('err-field'); fail($('fSlot'), '請選擇取餐時段'); }
     return { el: first, msg: msg };
@@ -427,7 +467,7 @@ function init(C){
 
   function payload(){
     return {
-      name: $('name').value.trim(), phone: $('phone').value.trim(), note: $('note').value.trim(),
+      name: $('name').value.trim(), phone: $('phone').value.trim(), note: $('note').value.trim(), email: $('email').value.trim(),
       date: state.date, slot: state.slot, website: $('website').value,
       sets: state.sets.map(function(s){ return { setId: s.setId, dishes: s.dishes, soup: s.soup }; })
     };
@@ -444,7 +484,7 @@ function init(C){
       h += row('第 '+(i+1)+' 套', '<b>'+esc(set.name)+'</b> '+money(set.price)+'<br>'+list+'<br>湯：'+esc(s.soup));
     });
     h += row('取餐', esc(state.date)+' '+esc(state.slot));
-    h += row('訂購人', esc($('name').value.trim())+'<br>'+esc($('phone').value.trim()));
+    h += row('訂購人', esc($('name').value.trim())+'<br>'+esc($('phone').value.trim())+($('email').value.trim()?'<br>'+esc($('email').value.trim()):''));
     if ($('note').value.trim()) h += row('備註', esc($('note').value.trim()));
     h += '<div class="row total"><span>合計</span><span><b>'+money(total())+'</b></span></div>';
     $('rcpt').innerHTML = h;
@@ -472,6 +512,10 @@ function init(C){
   function showDone(res){
     $('dOid').textContent = res.orderId;
     $('dTotal').textContent = money(res.total);
+    $('dTotal2').textContent = money(res.total);
+    var em = $('email').value.trim(), dm = $('dMailed');
+    dm.classList.toggle('hide', !em);
+    dm.textContent = em ? (res.mailed === false ? '確認信沒寄出成功，請以截圖為準。' : '訂單明細也寄到 ' + em + ' 了（沒看到請找垃圾郵件匣）。') : '';
     var bk = C.bank;
     $('bankBox').innerHTML =
       '<div class="row"><span>銀行</span><b>'+esc(bk.bankName)+'</b></div>' +
@@ -499,11 +543,12 @@ function init(C){
       var err = f.querySelector('.formerr'), ok = f.querySelector('.ok'), btn = f.querySelector('button[type=submit]');
       err.classList.add('hide'); ok.classList.add('hide');
       var d = { orderId: f.orderId.value.trim().toUpperCase(), phone: f.phone.value.trim(), last5: f.last5.value.trim() };
-      if (!/^NY\d{4}$/.test(d.orderId)) { err.textContent='訂單編號是 NY 加四位數字，例如 NY0012'; err.classList.remove('hide'); return; }
+      if (d.phone.replace(/[^0-9]/g,'').length < 8) { err.textContent='請填下單時留的電話'; err.classList.remove('hide'); return; }
+      if (d.orderId && !/^NY\d{4}$/.test(d.orderId)) { err.textContent='訂單編號是 NY 加四位數字，例如 NY0012（不知道可以不填）'; err.classList.remove('hide'); return; }
       if (!/^\d{5}$/.test(d.last5)) { err.textContent='帳號後五碼請填 5 個數字'; err.classList.remove('hide'); return; }
       btn.disabled = true; btn.textContent = '送出中…';
       call('reportPayment', d).then(function(r){
-        ok.textContent = '收到了！訂單 ' + r.orderId + ' 已回報匯款 ' + money(r.total) + '，店家對帳後就完成預訂。';
+        ok.textContent = '收到了！訂單 ' + r.orderId + ' 已回報匯款 ' + money(r.total) + '，店家對帳後就完成預訂，取餐時請出示訂單編號。';
         ok.classList.remove('hide');
       }, function(e2){ err.textContent = errMsg(e2); err.classList.remove('hide'); })
       .then(function(){ btn.disabled = false; btn.textContent = '送出回報'; });
@@ -522,7 +567,7 @@ function init(C){
   document.addEventListener('click', function(e){
     var g = e.target.closest('[data-go]'); if (!g) return;
     if (g.dataset.go === 'order' && $('vDone').classList.contains('hide') === false) {
-      state.sets = [newSet()]; $('note').value=''; renderSets();
+      state.sets = [newSet()]; $('note').value=''; $('email').value=''; renderSets();
     }
     show(g.dataset.go);
   });
