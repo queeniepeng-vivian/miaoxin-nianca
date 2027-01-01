@@ -95,7 +95,7 @@
   .pic img{display:block;width:100%;height:100%;object-fit:cover}
   #picBg{align-items:center;padding:16px}
   #picBg .sheet{border-radius:10px;padding:0 0 16px}
-  #picBg img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  #picBg img{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain}
   #picBg .cap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 0}
   #picBg h2{margin:0;font-size:22px}
   .step{display:flex;align-items:center;gap:2px}
@@ -420,7 +420,7 @@ function init(C){
   }
 
   // ---------- 菜的照片：dishes/檔名.jpg 是大圖，檔名-s.jpg 是小圖 ----------
-  var PHOTOS = { '茄子堡': 'qiezibao' };
+  var PHOTOS = { '茄子堡': 'qiezibao', '糖醋素排': 'tangcusupai' };
   function photo(d){ return PHOTOS[d] ? '<button type="button" class="pic" data-pic="'+esc(d)+'" aria-label="看'+esc(d)+'的照片"><img src="dishes/'+PHOTOS[d]+'-s.jpg" alt="" width="64" height="64" loading="lazy"></button>' : ''; }
   var picFrom = null;
   function closePic(){ if (!$('picBg').classList.contains('open')) return; $('picBg').classList.remove('open'); if (picFrom) picFrom.focus({preventScroll:true}); }
