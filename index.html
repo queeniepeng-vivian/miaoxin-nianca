@@ -186,7 +186,7 @@
       <h1>妙心蔬食館<small>年菜開放預約</small></h1>
     </div>
     <ul class="facts">
-      <li>預約到 <b id="cutoffText">2/3（三）</b> 為止，<b>到店自取</b></li>
+      <li>預約到 <b id="cutoffText">2/3（三）</b> 為止，<b id="wayText">到店自取</b></li>
       <li>有問題請來電 <a id="telLink" href="tel:0222112921">02-2211-2921</a></li>
     </ul>
   </header>
@@ -217,7 +217,7 @@
 
       <section>
         <h2><span class="no">2</span>取餐資料</h2>
-        <p class="hint">請到店自取，記得帶訂單編號。</p>
+        <p class="hint" id="wayHint">請到店自取，記得帶訂單編號。</p>
         <div class="field" id="fName">
           <label for="name">訂購人姓名<span class="req" aria-hidden="true">＊</span><span class="req-t">必填</span></label>
           <input type="text" id="name" autocomplete="name" maxlength="30">
@@ -229,6 +229,22 @@
         <div class="field" id="fEmail">
           <label for="email">Email <span class="opt">（選填，填了會寄訂單明細給你）</span></label>
           <input type="email" id="email" autocomplete="email" inputmode="email" maxlength="100" placeholder="name@example.com">
+        </div>
+        <div id="wayBox" class="hide">
+          <div class="field">
+            <span class="lbl" id="wayLbl">取餐方式</span>
+            <div class="soup" role="radiogroup" aria-labelledby="wayLbl" id="ways"></div>
+          </div>
+          <div id="addrBox" class="hide">
+            <div class="field" id="fArea">
+              <label for="area">外送區域<span class="req" aria-hidden="true">＊</span><span class="req-t">必填</span></label>
+              <select id="area" style="width:100%;padding:12px;border:1.5px solid var(--line);border-radius:4px;background:#fff"></select>
+            </div>
+            <div class="field" id="fAddr">
+              <label for="addr">外送地址<span class="req" aria-hidden="true">＊</span><span class="req-t">必填</span></label>
+              <input type="text" id="addr" autocomplete="street-address" maxlength="120" placeholder="路名、號碼、樓層">
+            </div>
+          </div>
         </div>
         <div class="field" id="fDate">
           <span class="lbl" id="dateLbl">取餐日期</span>
@@ -367,6 +383,26 @@ function init(C){
   chips($('dates'), 'pdate', C.pickupDates, '', function(v){ state.date = v; clearErr('fDate'); });
   chips($('slots'), 'pslot', C.pickupSlots, '', function(v){ state.slot = v; clearErr('fSlot'); });
 
+  // ---------- 外送（後台打開才會出現） ----------
+  var DV = C.delivery && C.delivery.on ? C.delivery : null;
+  state.way = '到店自取';
+  function isDelivery(){ return !!DV && state.way === '外送'; }
+  function areaPick(){ return isDelivery() ? DV.areas.filter(function(a){ return a.name === $('area').value; })[0] : null; }
+  function fee(){ var a = areaPick(); return a ? a.fee : 0; }
+  if (DV) {
+    $('wayText').textContent = '可自取或外送';
+    $('wayHint').textContent = '可以到店自取，也可以外送（運費照區域計算）。';
+    $('wayBox').classList.remove('hide');
+    $('area').innerHTML = '<option value="">請選擇區域</option>' + DV.areas.map(function(a){ return '<option value="'+esc(a.name)+'">'+esc(a.name)+'（運費 '+money(a.fee)+'）</option>'; }).join('');
+    chips($('ways'), 'pway', ['到店自取','外送'], state.way, function(v){
+      state.way = v; $('addrBox').classList.toggle('hide', v !== '外送');
+      $('dateLbl').textContent = v === '外送' ? '外送日期' : '取餐日期'; $('slotLbl').textContent = v === '外送' ? '外送時段' : '取餐時段';
+      renderSum();
+    });
+    $('area').onchange = function(){ clearErr('fArea'); renderSum(); };
+    $('addr').oninput = function(){ clearErr('fAddr'); };
+  }
+
   // ---------- 套餐卡片 ----------
   function countOf(s){ var n=0; for (var k in s.dishes) n += s.dishes[k]; return n; }
 
@@ -442,10 +478,10 @@ function init(C){
     var c = $('set'+(state.sets.length-1)); c.scrollIntoView({behavior:'smooth', block:'start'});
   });
 
-  function total(){ return state.sets.reduce(function(t,s){ var p=setById(s.setId); return t + (p?p.price:0); }, 0); }
+  function total(){ return state.sets.reduce(function(t,s){ var p=setById(s.setId); return t + (p?p.price:0); }, 0) + fee(); }
   function renderSum(){
     var chosen = state.sets.filter(function(s){ return s.setId; }).length;
-    $('sumSets').textContent = chosen ? '合計（' + chosen + ' 套）' : '尚未選套餐';
+    $('sumSets').textContent = chosen ? '合計（' + chosen + ' 套' + (fee() ? '，含運費 ' + money(fee()) : '') + '）' : '尚未選套餐';
     $('sumTotal').textContent = money(total());
   }
 
@@ -469,6 +505,8 @@ function init(C){
     if (!/^[0-9\-\s()]+$/.test(phone) || phone.replace(/[^0-9]/g,'').length !== 10) { $('fPhone').classList.add('err-field'); fail($('fPhone'), '電話要填滿 10 碼，例如 0912345678（市話請加區碼）'); }
     var em = $('email').value.trim();
     if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('fEmail').classList.add('err-field'); fail($('fEmail'), 'Email 格式不對（也可以不填）'); }
+    if (isDelivery() && !areaPick()) { $('fArea').classList.add('err-field'); fail($('fArea'), '請選擇外送區域'); }
+    if (isDelivery() && $('addr').value.trim().length < 5) { $('fAddr').classList.add('err-field'); fail($('fAddr'), '請填寫完整的外送地址'); }
     if (!state.date) { $('fDate').classList.add('err-field'); fail($('fDate'), '請選擇取餐日期'); }
     if (!state.slot) { $('fSlot').classList.add('err-field'); fail($('fSlot'), '請選擇取餐時段'); }
     return { el: first, msg: msg };
@@ -487,6 +525,7 @@ function init(C){
     return {
       name: $('name').value.trim(), phone: $('phone').value.trim(), note: $('note').value.trim(), email: $('email').value.trim(),
       date: state.date, slot: state.slot, website: $('website').value,
+      delivery: isDelivery() ? { area: $('area').value, address: $('addr').value.trim() } : null,
       sets: state.sets.map(function(s){ return { setId: s.setId, dishes: s.dishes, soup: s.soup }; })
     };
   }
@@ -501,7 +540,8 @@ function init(C){
       var list = Object.keys(s.dishes).map(function(d){ return esc(d) + (s.dishes[d]>1 ? '×'+s.dishes[d] : ''); }).join('、');
       h += row('第 '+(i+1)+' 套', '<b>'+esc(set.name)+'</b> '+money(set.price)+'<br>'+list+'<br>湯：'+esc(s.soup));
     });
-    h += row('取餐', esc(state.date)+' '+esc(state.slot));
+    if (isDelivery()) h += row('外送到', esc($('area').value)+' '+esc($('addr').value.trim())) + row('運費', money(fee()));
+    h += row(isDelivery() ? '外送時間' : '取餐', esc(state.date)+' '+esc(state.slot));
     h += row('訂購人', esc($('name').value.trim())+'<br>'+esc($('phone').value.trim())+($('email').value.trim()?'<br>'+esc($('email').value.trim()):''));
     if ($('note').value.trim()) h += row('備註', esc($('note').value.trim()));
     h += '<div class="row total"><span>合計</span><span><b>'+money(total())+'</b></span></div>';

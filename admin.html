@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>妙心年菜｜負責人後台</title>
+<link rel="icon" href="logo.png">
+<style>
+  :root{--ink:#24211d;--ink-soft:#5f5a52;--seal:#a8231a;--seal-deep:#7d1811;--leaf:#3e6a38;--mist:#eef1f4;--line:#d9dde2;--paper:#fff;
+    --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--mist);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid #1d5fbf;outline-offset:2px}
+  .hide{display:none!important}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 96px}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:18px 0 12px}
+  h1{font-family:var(--serif);font-weight:900;font-size:25px;margin:0}
+  h2{font-family:var(--serif);font-weight:900;font-size:21px;margin:26px 0 10px}
+  .link{background:none;border:0;color:var(--seal);text-decoration:underline;text-underline-offset:3px;padding:8px 4px;font-size:15px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px}
+  .card + .card{margin-top:12px}
+  .soft{color:var(--ink-soft);font-size:15px;margin:2px 0 0}
+  /* 開關 */
+  .sw{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;background:none;border:0;padding:0;text-align:left;min-height:44px}
+  .sw b{display:block;font-size:18px}
+  .sw .st{display:flex;align-items:center;gap:8px;flex:none;font-weight:700;font-size:15px;color:var(--ink-soft)}
+  .sw i{display:block;width:56px;height:32px;border-radius:16px;background:#a9adb3;position:relative;transition:background .15s}
+  .sw i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+  .sw[aria-checked=true] i{background:var(--leaf)}
+  .sw[aria-checked=true] i::after{transform:translateX(24px)}
+  .sw[aria-checked=true] .st{color:var(--leaf)}
+  .sw:disabled{opacity:.55}
+  .dish .sw{padding:5px 0;border-bottom:1px dashed var(--line)}
+  .dish .sw:last-child{border-bottom:0}
+  .dish .sw b{font-size:17px;font-weight:500}
+  /* 運費表 */
+  .areas{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .area{display:grid;grid-template-columns:minmax(0,1fr) 112px 44px;gap:8px;margin-bottom:8px}
+  .in{width:100%;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:4px;background:#fff;min-height:44px}
+  .in:focus{border-color:var(--ink);outline:none}
+  .fee{position:relative}.fee .in{padding-left:28px}.fee::before{content:"$";position:absolute;left:12px;top:10px;color:var(--ink-soft)}
+  .x{border:1.5px solid var(--line);background:#fff;border-radius:4px;font-size:20px;min-height:44px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:1.5px solid var(--seal);border-radius:4px;padding:10px 16px;font-weight:700;background:var(--seal);color:#fff;min-height:44px}
+  .btn:active{background:var(--seal-deep)}
+  .btn.ghost{background:#fff;color:var(--ink);border-color:var(--ink)}
+  .btn:disabled{opacity:.55}
+  /* 訂單 */
+  .filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px}
+  .filters button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;min-height:44px;font-size:16px}
+  .filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .o-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .o-top b{font-size:19px}
+  .o-top .amt{font-family:var(--serif);font-weight:900;font-size:22px}
+  .tag{display:inline-block;font-size:14px;font-weight:700;border-radius:3px;padding:1px 8px;border:1.5px solid currentColor}
+  .t0{color:var(--ink-soft)}.t1{color:#8a5300}.t2{color:var(--leaf)}.t3{color:var(--seal)}
+  .kv{margin:8px 0 0;font-size:16px}
+  .kv a{color:var(--seal);font-weight:700}
+  .menu{white-space:pre-line;background:var(--mist);border-radius:4px;padding:10px 12px;margin:10px 0;font-size:15.5px}
+  .edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .edit label{font-size:14px;color:var(--ink-soft);font-weight:700}
+  .edit .in{margin-top:4px;color:var(--ink);font-weight:400}
+  .warn{color:var(--seal);font-weight:700;margin:10px 0 0}
+  table{width:100%;border-collapse:collapse}
+  td{padding:8px 0;border-bottom:1px dashed var(--line)}
+  td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:0}
+  /* 下方分頁 */
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+  nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+  nav button{background:none;border:0;min-height:58px;font-weight:700;color:var(--ink-soft)}
+  nav button[aria-current=page]{color:var(--seal);box-shadow:inset 0 4px 0 var(--seal)}
+  #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:4px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
+  #toast.bad{background:var(--seal)}
+  #login{max-width:380px;margin:12vh auto 0}
+  #login label{font-weight:700}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form id="login" class="card hide">
+    <h1>妙心年菜 負責人後台</h1>
+    <p class="soft" style="margin-bottom:16px">請輸入後台密碼</p>
+    <label for="pw">密碼</label>
+    <input class="in" id="pw" type="password" autocomplete="current-password" style="margin:6px 0 12px">
+    <button class="btn" style="width:100%">進入後台</button>
+    <p class="warn hide" id="loginErr" role="alert"></p>
+  </form>
+
+  <div id="app" class="hide">
+    <header><h1>妙心年菜 後台</h1><span><button class="link" id="reload">重新整理</button><button class="link" id="logout">登出</button></span></header>
+
+    <main id="pSwitch">
+      <div class="card" id="swOpen"></div>
+      <div class="card"><div id="swDelivery"></div>
+        <div class="areas">
+          <b>各區運費</b>
+          <p class="soft" style="margin-bottom:10px">顧客選了哪一區，就自動把那一區的運費加進總金額。</p>
+          <div id="areas"></div>
+          <div class="row"><button class="btn ghost" id="addArea">＋ 加一區</button><button class="btn" id="saveAreas">儲存運費</button></div>
+        </div>
+      </div>
+      <h2>菜色供應</h2>
+      <p class="soft" style="margin:0 0 10px">關掉的菜，顧客就選不到。已經下的訂單不受影響。</p>
+      <div class="card dish" id="dishes"></div>
+    </main>
+
+    <main id="pOrders" class="hide">
+      <div class="filters" id="filters"></div>
+      <input class="in" id="q" type="search" placeholder="找姓名、電話或訂單編號" aria-label="找訂單" style="margin-bottom:12px">
+      <div id="orders"></div>
+    </main>
+
+    <main id="pPrep" class="hide"><p class="soft">已排除「已取消」的訂單。</p><div id="prep"></div></main>
+
+    <nav aria-label="後台分頁"><div>
+      <button data-p="pSwitch">功能開關</button><button data-p="pOrders">訂單</button><button data-p="pPrep">備料</button>
+    </div></nav>
+  </div>
+  <p id="wait" class="soft" role="status" style="padding-top:24px">載入中…</p>
+</div>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+var API_URL = 'https://script.google.com/macros/s/AKfycbwL14pS327pph_Qf5BhMXIP6Nz-HA9C86GP51alOE1LhKogKGr_uuynLTcUX_oeT7YZ/exec';
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var money = function(n){ return '$' + Number(n || 0).toLocaleString('en-US'); };
+  var PAY = ['待付款','已回報','已確認','已取消'], PICK = ['未取餐','已取餐'];
+  var D = null, filter = '全部', token = '';
+  try { token = localStorage.getItem('mxAdmin') || ''; } catch(e){}
+  function keep(t){ token = t; try { t ? localStorage.setItem('mxAdmin', t) : localStorage.removeItem('mxAdmin'); } catch(e){} }
+
+  function call(action, data){
+    if (window.__ADMIN_MOCK__) return window.__ADMIN_MOCK__(action, data || {});
+    return fetch(API_URL, { method:'POST', body: JSON.stringify({ action: action, token: token, data: data || {} }) })
+      .then(function(r){ return r.json(); }, function(){ throw new Error('網路連線不穩，請再試一次。'); })
+      .then(function(j){
+        if (!j.ok) { if (/重新登入/.test(j.error)) { keep(''); view('login'); } throw new Error(j.error); }
+        return j.result;
+      });
+  }
+  function toast(m, bad){ var t = $('toast'); t.textContent = m; t.className = bad ? 'bad' : ''; clearTimeout(toast.t); toast.t = setTimeout(function(){ t.className = 'hide'; }, 2600); }
+  function fail(e){ toast(String(e && e.message || e).replace(/^(Exception|Error):\s*/,''), true); }
+  function view(v){ ['login','app','wait'].forEach(function(x){ $(x).classList.toggle('hide', x !== v); }); if (v === 'login') $('pw').focus(); }
+
+  function load(){ return call('adminData').then(function(r){ D = r; render(); view('app'); }); }
+
+  // ---------- 登入 ----------
+  $('login').addEventListener('submit', function(e){
+    e.preventDefault(); var b = this.querySelector('button'), er = $('loginErr'); er.classList.add('hide'); b.disabled = true;
+    call('adminLogin', { password: $('pw').value }).then(function(r){ keep(r.token); $('pw').value = ''; return load(); })
+      .catch(function(x){ er.textContent = x.message; er.classList.remove('hide'); }).then(function(){ b.disabled = false; });
+  });
+  $('logout').onclick = function(){ keep(''); D = null; view('login'); };
+  $('reload').onclick = function(){ var b = this; b.disabled = true; load().then(function(){ toast('已更新'); }, fail).then(function(){ b.disabled = false; }); };
+
+  // ---------- 開關 ----------
+  function sw(key, title, on, words, hint){
+    return '<button type="button" class="sw" role="switch" aria-checked="'+on+'" data-k="'+esc(key)+'"><span><b>'+esc(title)+'</b>'+(hint?'<span class="soft">'+esc(hint)+'</span>':'')+'</span><span class="st">'+words[on?0:1]+'<i></i></span></button>';
+  }
+  function renderSwitch(){
+    var s = D.settings;
+    $('swOpen').innerHTML = sw('open', '開放預約', s.open, ['開放中','已關閉'], D.pastCutoff ? '已過截止日，網站已自動停止接單' : '關掉後，顧客不能再下單');
+    $('swDelivery').innerHTML = sw('delivery', '外送', s.delivery, ['開放中','已關閉'], s.delivery ? '顧客可以選自取或外送' : '目前只有到店自取');
+    $('dishes').innerHTML = D.dishes.map(function(d){ return sw('dish:'+d, d, s.off.indexOf(d) < 0, ['供應','停售']); }).join('');
+  }
+  function renderAreas(){
+    $('areas').innerHTML = D.settings.areas.map(function(a){ return areaRow(a.name, a.fee); }).join('') || areaRow('','');
+  }
+  function areaRow(n, f){ return '<div class="area"><input class="in" aria-label="區域" placeholder="例如：新店區" maxlength="20" value="'+esc(n)+'"><span class="fee"><input class="in" aria-label="運費" inputmode="numeric" maxlength="5" value="'+esc(f)+'"></span><button type="button" class="x" aria-label="刪除這一區">×</button></div>'; }
+  function save(patch, msg){
+    return call('adminSettings', patch).then(function(s){ D.settings = s; renderSwitch(); toast(msg); });
+  }
+  $('pSwitch').addEventListener('click', function(e){
+    var x = e.target.closest('.x'); if (x) { x.parentNode.remove(); return; }
+    var b = e.target.closest('.sw'); if (!b) return;
+    var on = b.getAttribute('aria-checked') !== 'true', k = b.dataset.k, p = {}, s = D.settings;
+    if (k === 'delivery' && on && !s.areas.length) { toast('請先填好各區運費並儲存，再打開外送', true); return; }
+    if (k.indexOf('dish:') === 0) { var d = k.slice(5); p.off = on ? s.off.filter(function(v){ return v !== d; }) : s.off.concat(d); } else p[k] = on;
+    b.disabled = true;
+    save(p, on ? '已打開' : '已關閉').catch(function(er){ b.disabled = false; fail(er); });
+  });
+  $('addArea').onclick = function(){ $('areas').insertAdjacentHTML('beforeend', areaRow('','')); $('areas').lastElementChild.querySelector('input').focus(); };
+  $('saveAreas').onclick = function(){
+    var list = [], bad = '', seen = {};
+    $('areas').querySelectorAll('.area').forEach(function(r){
+      var i = r.querySelectorAll('input'), n = i[0].value.trim(), f = i[1].value.trim();
+      if (!n && !f) return;
+      if (!n) bad = bad || '有一列沒填區域'; else if (!/^\d{1,5}$/.test(f)) bad = bad || n + '的運費要填數字'; else if (seen[n]) bad = bad || n + '重複了';
+      seen[n] = 1; list.push({ name: n, fee: Number(f) });
+    });
+    if (!bad && !list.length && D.settings.delivery) bad = '外送還開著，至少要留一區';
+    if (bad) return toast(bad, true);
+    var b = this; b.disabled = true;
+    save({ areas: list }, '運費已儲存').then(renderAreas).catch(fail).then(function(){ b.disabled = false; });
+  };
+
+  // ---------- 訂單 ----------
+  function opts(a, v){ return a.map(function(x){ return '<option'+(x===v?' selected':'')+'>'+x+'</option>'; }).join(''); }
+  function renderOrders(){
+    var n = {}; D.orders.forEach(function(o){ n[o.pay] = (n[o.pay]||0) + 1; });
+    $('filters').innerHTML = ['全部'].concat(PAY).map(function(f){ return '<button type="button" aria-pressed="'+(f===filter)+'" data-f="'+f+'">'+f+' '+(f==='全部'?D.orders.length:(n[f]||0))+'</button>'; }).join('');
+    var q = $('q').value.trim().toLowerCase(), qd = q.replace(/[\s-]/g,'');
+    var list = D.orders.filter(function(o){ return (filter==='全部'||o.pay===filter) && (!q || (o.name+' '+o.id).toLowerCase().indexOf(q)>=0 || (qd && o.phone.replace(/\D/g,'').indexOf(qd)>=0)); });
+    $('orders').innerHTML = list.map(function(o){
+      var diff = o.paid !== '' && Number(o.paid) !== Number(o.total);
+      return '<article class="card" data-id="'+esc(o.id)+'"><div class="o-top"><b>'+esc(o.name)+'</b><span class="amt">'+money(o.total)+'</span></div>' +
+        '<div><span class="tag t'+Math.max(PAY.indexOf(o.pay),0)+'">'+esc(o.pay)+'</span> <span class="soft">'+esc(o.id)+'</span></div>' +
+        '<p class="kv"><a href="tel:'+esc(o.phone.replace(/\D/g,''))+'">'+esc(o.phone)+'</a><br>'+esc(o.date)+' '+esc(o.slot)+(o.last5?'<br>匯款後五碼 <b>'+esc(o.last5)+'</b>':'')+'</p>' +
+        '<div class="menu">'+esc(o.summary)+(o.note?'\n備註：'+esc(o.note):'')+'</div>' +
+        '<div class="edit"><label>付款狀態<select class="in" data-field="pay">'+opts(PAY,o.pay)+'</select></label><label>取餐狀態<select class="in" data-field="pick">'+opts(PICK,o.pick)+'</select></label>' +
+        '<label>實收金額<input class="in" data-field="paid" inputmode="numeric" maxlength="7" value="'+esc(o.paid)+'"></label></div>' +
+        (diff?'<p class="warn">金額不符：應收 '+money(o.total)+'，實收 '+money(o.paid)+'</p>':'') + '</article>';
+    }).join('') || '<p class="soft">沒有符合的訂單。</p>';
+  }
+  $('filters').onclick = function(e){ var b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; renderOrders(); } };
+  $('q').oninput = renderOrders;
+  $('orders').addEventListener('change', function(e){
+    var f = e.target.dataset.field; if (!f) return;
+    var id = e.target.closest('[data-id]').dataset.id, o = D.orders.filter(function(x){ return x.id === id; })[0], v = e.target.value.trim();
+    if (f === 'paid' && !/^\d*$/.test(v)) { toast('實收金額請填數字', true); e.target.value = o.paid; return; }
+    e.target.disabled = true;
+    call('adminOrder', { id: id, field: f, value: v }).then(function(){ o[f] = v; toast(id + ' 已更新'); }, fail).then(function(){ renderOrders(); renderPrep(); });
+  });
+
+  // ---------- 備料 ----------
+  function renderPrep(){
+    var dead = {}, by = {}; D.orders.forEach(function(o){ if (o.pay === '已取消') dead[o.id] = 1; });
+    D.items.forEach(function(i){ if (dead[i.id]) return; var d = by[i.date] = by[i.date] || {}, k = i.type + '|' + i.name; d[k] = (d[k]||0) + Number(i.qty); });
+    $('prep').innerHTML = Object.keys(by).sort().map(function(d){
+      var ks = Object.keys(by[d]).sort(function(a,b){ return a[0]===b[0] ? by[d][b]-by[d][a] : (a[0]==='菜'?-1:1); });
+      return '<h2>'+esc(d)+'</h2><div class="card"><table>'+ks.map(function(k){ var p = k.split('|'); return '<tr><td>'+(p[0]==='湯'?'湯：':'')+esc(p[1])+'</td><td>'+by[d][k]+' 份</td></tr>'; }).join('')+'</table></div>';
+    }).join('') || '<p class="soft">還沒有訂單。</p>';
+  }
+
+  function render(){ renderSwitch(); renderAreas(); renderOrders(); renderPrep(); }
+  function tab(p){ ['pSwitch','pOrders','pPrep'].forEach(function(x){ $(x).classList.toggle('hide', x !== p); }); document.querySelectorAll('nav button').forEach(function(b){ b.dataset.p === p ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'); }); window.scrollTo(0,0); }
+  document.querySelector('nav').onclick = function(e){ var b = e.target.closest('[data-p]'); if (b) tab(b.dataset.p); };
+  tab('pSwitch');
+  if (token || window.__ADMIN_MOCK__) load().catch(function(e){ if (token) { $('wait').textContent = '暫時連不上：' + e.message + ' 請重新整理頁面。'; } });
+  else view('login');
+})();
+</script>
+</body>
+</html>
