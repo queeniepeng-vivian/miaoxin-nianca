@@ -38,6 +38,7 @@
   .dish .sw:last-child{border-bottom:0}
   .dish .sw b{font-size:17px;font-weight:500}
   /* 運費表 */
+  summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}summary::after{content:"展開";color:var(--seal);font-size:15px;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"收起"}
   .areas{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
   .area{display:grid;grid-template-columns:minmax(0,1fr) 112px 44px;gap:8px;margin-bottom:8px}
   .in{width:100%;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:4px;background:#fff;min-height:44px}
@@ -96,18 +97,25 @@
     <header><h1>妙心年菜 後台</h1><span><button class="link" id="reload">重新整理</button><button class="link" id="logout">登出</button></span></header>
 
     <main id="pSwitch">
-      <div class="card" id="swOpen"></div>
-      <div class="card"><div id="swDelivery"></div>
+      <div class="card"><div id="swOpen"></div>
         <div class="areas">
-          <b>各區運費</b>
-          <p class="soft" style="margin-bottom:10px">顧客選了哪一區，就自動把那一區的運費加進總金額。</p>
-          <div id="areas"></div>
-          <div class="row"><button class="btn ghost" id="addArea">＋ 加一區</button><button class="btn" id="saveAreas">儲存運費</button></div>
+          <label for="cutoff"><b>最後預約日</b></label>
+          <p class="soft" id="cutoffNote" style="margin-bottom:10px"></p>
+          <div class="row"><input class="in" id="cutoff" type="date" style="width:auto;flex:1 1 170px"><button class="btn" id="saveCutoff">儲存日期</button></div>
         </div>
       </div>
-      <h2>菜色供應</h2>
-      <p class="soft" style="margin:0 0 10px">關掉的菜，顧客就選不到。已經下的訂單不受影響。</p>
-      <div class="card dish" id="dishes"></div>
+      <div class="card"><div id="swDelivery"></div>
+        <div class="areas">
+          <details><summary><b id="areaCount">各區運費</b></summary>
+          <p class="soft" style="margin-bottom:10px">顧客選了哪一區，就自動把那一區的運費加進總金額。</p>
+          <div id="areas"></div>
+          <div class="row"><button class="btn ghost" id="addArea">＋ 加一區</button><button class="btn" id="saveAreas">儲存運費</button></div></details>
+        </div>
+      </div>
+      <h2>菜色和湯品供應</h2>
+      <p class="soft" style="margin:0 0 10px">關掉的菜或湯，顧客就選不到。已經下的訂單不受影響。</p>
+      <div class="card dish"><b>菜</b><div id="dishes"></div></div>
+      <div class="card dish"><b>湯</b><div id="soups"></div></div>
     </main>
 
     <main id="pOrders" class="hide">
@@ -169,11 +177,21 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwL14pS327pph_Qf5BhMXIP6N
   }
   function renderSwitch(){
     var s = D.settings;
-    $('swOpen').innerHTML = sw('open', '開放預約', s.open, ['開放中','已關閉'], D.pastCutoff ? '已過截止日，網站已自動停止接單' : '關掉後，顧客不能再下單');
+    $('swOpen').innerHTML = sw('open', '開放預約', s.open, ['開放中','已關閉'], !s.open ? '現在顧客不能下單' : D.pastCutoff ? '已過最後預約日，網站已自動停止接單' : '現在顧客可以下單');
     $('swDelivery').innerHTML = sw('delivery', '外送', s.delivery, ['開放中','已關閉'], s.delivery ? '顧客可以選自取或外送' : '目前只有到店自取');
-    $('dishes').innerHTML = D.dishes.map(function(d){ return sw('dish:'+d, d, s.off.indexOf(d) < 0, ['供應','停售']); }).join('');
+    var item = function(d){ return sw('dish:'+d, d, s.off.indexOf(d) < 0, ['供應','停售']); };
+    $('dishes').innerHTML = D.dishes.map(item).join(''); $('soups').innerHTML = D.soups.map(item).join('');
   }
+  function renderCutoff(){
+    $('cutoff').value = D.cutoff; $('cutoffNote').textContent = '收單到 ' + D.cutoffText + ' 晚上 12 點，之後網站自動停止，不用手動關。';
+  }
+  $('saveCutoff').onclick = function(){
+    var b = this, v = $('cutoff').value; if (!v) return toast('請選擇日期', true);
+    b.disabled = true;
+    call('adminSettings', { cutoff: v }).then(load).then(function(){ toast('最後預約日改成 ' + D.cutoffText); }).catch(fail).then(function(){ b.disabled = false; });
+  };
   function renderAreas(){
+    $('areaCount').textContent = '各區運費（' + D.settings.areas.length + ' 區）';
     $('areas').innerHTML = D.settings.areas.map(function(a){ return areaRow(a.name, a.fee); }).join('') || areaRow('','');
   }
   function areaRow(n, f){ return '<div class="area"><input class="in" aria-label="區域" placeholder="例如：新店區" maxlength="20" value="'+esc(n)+'"><span class="fee"><input class="in" aria-label="運費" inputmode="numeric" maxlength="5" value="'+esc(f)+'"></span><button type="button" class="x" aria-label="刪除這一區">×</button></div>'; }
@@ -242,7 +260,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwL14pS327pph_Qf5BhMXIP6N
     }).join('') || '<p class="soft">還沒有訂單。</p>';
   }
 
-  function render(){ renderSwitch(); renderAreas(); renderOrders(); renderPrep(); }
+  function render(){ renderSwitch(); renderCutoff(); renderAreas(); renderOrders(); renderPrep(); }
   function tab(p){ ['pSwitch','pOrders','pPrep'].forEach(function(x){ $(x).classList.toggle('hide', x !== p); }); document.querySelectorAll('nav button').forEach(function(b){ b.dataset.p === p ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'); }); window.scrollTo(0,0); }
   document.querySelector('nav').onclick = function(e){ var b = e.target.closest('[data-p]'); if (b) tab(b.dataset.p); };
   tab('pSwitch');
