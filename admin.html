@@ -65,6 +65,8 @@
   .edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
   .edit label{font-size:14px;color:var(--ink-soft);font-weight:700}
   .edit .in{margin-top:4px;color:var(--ink);font-weight:400}
+  .good{color:var(--leaf);font-weight:700;margin:10px 0 0}.wait{color:#8a5300;font-weight:700;margin:10px 0 0}
+  .money{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px;font-size:16px}.money b{font-variant-numeric:tabular-nums}
   .warn{color:var(--seal);font-weight:700;margin:10px 0 0}
   table{width:100%;border-collapse:collapse}
   td{padding:8px 0;border-bottom:1px dashed var(--line)}
@@ -121,6 +123,7 @@
     <main id="pOrders" class="hide">
       <div class="filters" id="filters"></div>
       <input class="in" id="q" type="search" placeholder="找姓名、電話或訂單編號" aria-label="找訂單" style="margin-bottom:12px">
+      <p class="money" id="money"></p>
       <div id="orders"></div>
     </main>
 
@@ -224,24 +227,41 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwL14pS327pph_Qf5BhMXIP6N
 
   // ---------- 訂單 ----------
   function opts(a, v){ return a.map(function(x){ return '<option'+(x===v?' selected':'')+'>'+x+'</option>'; }).join(''); }
+  function diffOf(o){ return o.pay !== '已取消' && o.paid !== '' && Number(o.paid) !== Number(o.total); }
+  function moneyLine(o){
+    if (o.pay === '已取消') return '';
+    if (diffOf(o)) { var g = Number(o.paid) - Number(o.total); return '<p class="warn">金額不符：應收 '+money(o.total)+'，實收 '+money(o.paid)+'（'+(g<0?'少 ':'多 ')+money(Math.abs(g))+'）</p>'; }
+    if (o.paid !== '') return '<p class="good">金額正確，實收 '+money(o.paid)+'</p>';
+    return (o.last5 ? '<p class="wait">顧客已回報匯款，等你對帳</p>' : '<p class="soft">顧客還沒回報匯款</p>') +
+      '<button type="button" class="btn ghost" data-full style="margin-top:8px">已入帳 '+money(o.total)+'，金額正確</button>';
+  }
   function renderOrders(){
-    var n = {}; D.orders.forEach(function(o){ n[o.pay] = (n[o.pay]||0) + 1; });
-    $('filters').innerHTML = ['全部'].concat(PAY).map(function(f){ return '<button type="button" aria-pressed="'+(f===filter)+'" data-f="'+f+'">'+f+' '+(f==='全部'?D.orders.length:(n[f]||0))+'</button>'; }).join('');
+    var n = {}, got = 0, due = 0;
+    D.orders.forEach(function(o){ n[o.pay] = (n[o.pay]||0) + 1; if (diffOf(o)) n['金額不符'] = (n['金額不符']||0) + 1; if (o.pay !== '已取消') { got += Number(o.paid||0); due += Number(o.total||0); } });
+    $('money').innerHTML = '<span>已收 <b>'+money(got)+'</b></span><span>應收 <b>'+money(due)+'</b></span>';
+    $('filters').innerHTML = ['全部','已回報','金額不符','待付款','已確認','已取消'].map(function(f){ return '<button type="button" aria-pressed="'+(f===filter)+'" data-f="'+f+'">'+f+' '+(f==='全部'?D.orders.length:(n[f]||0))+'</button>'; }).join('');
     var q = $('q').value.trim().toLowerCase(), qd = q.replace(/[\s-]/g,'');
-    var list = D.orders.filter(function(o){ return (filter==='全部'||o.pay===filter) && (!q || (o.name+' '+o.id).toLowerCase().indexOf(q)>=0 || (qd && o.phone.replace(/\D/g,'').indexOf(qd)>=0)); });
+    var list = D.orders.filter(function(o){ return (filter==='全部'||(filter==='金額不符'?diffOf(o):o.pay===filter)) && (!q || (o.name+' '+o.id).toLowerCase().indexOf(q)>=0 || (qd && o.phone.replace(/\D/g,'').indexOf(qd)>=0)); });
+    if (filter === '已回報') list.sort(function(a,b){ return String(b.reported||'').localeCompare(String(a.reported||'')); });
     $('orders').innerHTML = list.map(function(o){
-      var diff = o.paid !== '' && Number(o.paid) !== Number(o.total);
       return '<article class="card" data-id="'+esc(o.id)+'"><div class="o-top"><b>'+esc(o.name)+'</b><span class="amt">'+money(o.total)+'</span></div>' +
         '<div><span class="tag t'+Math.max(PAY.indexOf(o.pay),0)+'">'+esc(o.pay)+'</span> <span class="soft">'+esc(o.id)+'</span></div>' +
-        '<p class="kv"><a href="tel:'+esc(o.phone.replace(/\D/g,''))+'">'+esc(o.phone)+'</a><br>'+esc(o.date)+' '+esc(o.slot)+(o.last5?'<br>匯款後五碼 <b>'+esc(o.last5)+'</b>':'')+'</p>' +
+        '<p class="kv"><a href="tel:'+esc(o.phone.replace(/\D/g,''))+'">'+esc(o.phone)+'</a><br>'+esc(o.date)+' '+esc(o.slot)+'<br>下單時間 '+esc(o.time)+(o.last5?'<br>回報匯款 <b>'+esc(o.reported||'沒有紀錄')+'</b><br>帳號後五碼 <b>'+esc(o.last5)+'</b>':'')+'</p>' + moneyLine(o) +
         '<div class="menu">'+esc(o.summary)+(o.note?'\n備註：'+esc(o.note):'')+'</div>' +
         '<div class="edit"><label>付款狀態<select class="in" data-field="pay">'+opts(PAY,o.pay)+'</select></label><label>取餐狀態<select class="in" data-field="pick">'+opts(PICK,o.pick)+'</select></label>' +
         '<label>實收金額<input class="in" data-field="paid" inputmode="numeric" maxlength="7" value="'+esc(o.paid)+'"></label></div>' +
-        (diff?'<p class="warn">金額不符：應收 '+money(o.total)+'，實收 '+money(o.paid)+'</p>':'') + '</article>';
+        (o.notice?'<p class="soft" style="margin-top:10px">通知紀錄：'+esc(o.notice)+'</p>':'') + '</article>';
     }).join('') || '<p class="soft">沒有符合的訂單。</p>';
   }
   $('filters').onclick = function(e){ var b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; renderOrders(); } };
   $('q').oninput = renderOrders;
+  $('orders').addEventListener('click', function(e){
+    var b = e.target.closest('[data-full]'); if (!b) return;
+    var id = b.closest('[data-id]').dataset.id, o = D.orders.filter(function(x){ return x.id === id; })[0];
+    b.disabled = true;
+    call('adminOrder', { id: id, field: 'paid', value: String(o.total) }).then(function(){ o.paid = String(o.total); return call('adminOrder', { id: id, field: 'pay', value: '已確認' }); })
+      .then(function(){ o.pay = '已確認'; toast(id + ' 已確認收款'); }).catch(fail).then(renderOrders);
+  });
   $('orders').addEventListener('change', function(e){
     var f = e.target.dataset.field; if (!f) return;
     var id = e.target.closest('[data-id]').dataset.id, o = D.orders.filter(function(x){ return x.id === id; })[0], v = e.target.value.trim();
