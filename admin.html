@@ -72,6 +72,11 @@
   td{padding:8px 0;border-bottom:1px dashed var(--line)}
   td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   tr:last-child td{border-bottom:0}
+  /* 備料 */
+  .prep{padding:6px 10px}.prep table{table-layout:fixed;font-variant-numeric:tabular-nums}
+  .prep tr>:first-child{width:31%;text-align:left}.prep th{font-weight:500;padding:9px 0;font-size:16px;border-bottom:1px dashed var(--line)}.prep tbody tr:last-child th{border-bottom:0}
+  .prep td,.prep thead th{text-align:center!important}.prep thead th{font-size:14px;color:var(--ink-soft);font-weight:700;border-bottom:1.5px solid var(--line)}.prep thead td{border-bottom:1.5px solid var(--line)}
+  .prep td{font-weight:700}.prep .zero{color:#8a8f96;font-weight:400}.prep .sum{font-size:18px;color:var(--seal)}
   /* 下方分頁 */
   nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
   nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
@@ -127,7 +132,7 @@
       <div id="orders"></div>
     </main>
 
-    <main id="pPrep" class="hide"><p class="soft">已排除「已取消」的訂單。</p><div id="prep"></div></main>
+    <main id="pPrep" class="hide"><p class="soft" style="margin-bottom:10px">選一個取餐日，看每個時段要準備幾份。已取消的訂單不算，還沒付款的有算。</p><div class="filters" id="prepDays"></div><div id="prep"></div></main>
 
     <nav aria-label="後台分頁"><div>
       <button data-p="pSwitch">功能開關</button><button data-p="pOrders">訂單</button><button data-p="pPrep">備料</button>
@@ -271,14 +276,33 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwL14pS327pph_Qf5BhMXIP6N
   });
 
   // ---------- 備料 ----------
+  // 日期和時段以訂單為準：改了訂單的取餐時間，備料會跟著變
+  var SLOTS = ['10:00–12:00','12:00–14:00','14:00–16:00','16:00–18:00'], prepDay = '';
+  function dayKey(d){ var m = String(d).match(/(\d+)\/(\d+)/); return m ? m[1]*100 + +m[2] : 9999; }
+  function shortSlot(s){ return s.replace(/:00/g,''); }
   function renderPrep(){
-    var dead = {}, by = {}; D.orders.forEach(function(o){ if (o.pay === '已取消') dead[o.id] = 1; });
-    D.items.forEach(function(i){ if (dead[i.id]) return; var d = by[i.date] = by[i.date] || {}, k = i.type + '|' + i.name; d[k] = (d[k]||0) + Number(i.qty); });
-    $('prep').innerHTML = Object.keys(by).sort().map(function(d){
-      var ks = Object.keys(by[d]).sort(function(a,b){ return a[0]===b[0] ? by[d][b]-by[d][a] : (a[0]==='菜'?-1:1); });
-      return '<h2>'+esc(d)+'</h2><div class="card"><table>'+ks.map(function(k){ var p = k.split('|'); return '<tr><td>'+(p[0]==='湯'?'湯：':'')+esc(p[1])+'</td><td>'+by[d][k]+' 份</td></tr>'; }).join('')+'</table></div>';
-    }).join('') || '<p class="soft">還沒有訂單。</p>';
+    var ord = {}, by = {};
+    D.orders.forEach(function(o){
+      if (o.pay === '已取消') return;
+      ord[o.id] = o; var d = by[o.date] = by[o.date] || { n:{}, it:{} }; d.n[o.slot] = (d.n[o.slot]||0) + 1;
+    });
+    function add(t, k, slot, q){ t[k] = t[k] || {}; t[k][slot] = (t[k][slot]||0) + q; }
+    D.items.forEach(function(i){ var o = ord[i.id]; if (!o) return; add(by[o.date].it, i.type + '|' + i.name, o.slot, Number(i.qty)); });
+    var days = Object.keys(by).sort(function(a,b){ return dayKey(a) - dayKey(b); });
+    if (!days.length) { $('prepDays').innerHTML = ''; $('prep').innerHTML = '<p class="soft">還沒有訂單。</p>'; return; }
+    if (days.indexOf(prepDay) < 0) prepDay = days[0];
+    $('prepDays').innerHTML = days.map(function(d){ return '<button type="button" aria-pressed="'+(d===prepDay)+'" data-d="'+esc(d)+'">'+esc(d)+'</button>'; }).join('');
+    var day = by[prepDay], slots = SLOTS.concat(Object.keys(day.n).filter(function(x){ return SLOTS.indexOf(x) < 0; }));
+    function row(label, c){ var sum = 0; return '<tr><th scope="row">'+esc(label)+'</th>'+slots.map(function(x){ var q = c[x]||0; sum += q; return '<td class="'+(q?'':'zero')+'">'+(q||'–')+'</td>'; }).join('')+'<td class="sum">'+sum+'</td></tr>'; }
+    function table(title, rows){ return '<h2>'+title+'</h2><div class="card prep"><table><thead><tr><td></td>'+slots.map(function(x){ return '<th scope="col">'+esc(shortSlot(x))+'</th>'; }).join('')+'<th scope="col">全天</th></tr></thead><tbody>'+rows+'</tbody></table></div>'; }
+    function group(type, menu){
+      var names = (menu||[]).slice(); Object.keys(day.it).forEach(function(k){ var p = k.split('|'); if (p[0] === type && names.indexOf(p[1]) < 0) names.push(p[1]); });
+      return names.filter(function(n){ return day.it[type+'|'+n]; }).map(function(n){ return row(n, day.it[type+'|'+n]); }).join('');
+    }
+    $('prep').innerHTML = table(esc(prepDay)+' 各時段', row('訂單', day.n) + row('套數', slots.reduce(function(t,x){ Object.keys(day.it).forEach(function(k){ if (k.indexOf('湯|') === 0) t[x] = (t[x]||0) + (day.it[k][x]||0); }); return t; }, {}))) +
+      table('菜（份）', group('菜', D.dishes)) + table('湯（份）', group('湯', D.soups));
   }
+  $('prepDays').onclick = function(e){ var b = e.target.closest('[data-d]'); if (b) { prepDay = b.dataset.d; renderPrep(); } };
 
   function render(){ renderSwitch(); renderCutoff(); renderAreas(); renderOrders(); renderPrep(); }
   function tab(p){ ['pSwitch','pOrders','pPrep'].forEach(function(x){ $(x).classList.toggle('hide', x !== p); }); document.querySelectorAll('nav button').forEach(function(b){ b.dataset.p === p ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'); }); window.scrollTo(0,0); }
