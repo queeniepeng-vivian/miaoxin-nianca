@@ -420,7 +420,7 @@ function init(C){
   }
 
   // ---------- 菜的照片：dishes/檔名.jpg 是大圖，檔名-s.jpg 是小圖 ----------
-  var PHOTOS = { '茄子堡': 'qiezibao', '糖醋素排': 'tangcusupai' };
+  var PHOTOS = { '茄子堡': 'qiezibao', '糖醋素排': 'tangcusupai', '紅燒豆腐': 'hongshaodoufu' };
   function photo(d){ return PHOTOS[d] ? '<button type="button" class="pic" data-pic="'+esc(d)+'" aria-label="看'+esc(d)+'的照片"><img src="dishes/'+PHOTOS[d]+'-s.jpg" alt="" width="64" height="64" loading="lazy"></button>' : ''; }
   var picFrom = null;
   function closePic(){ if (!$('picBg').classList.contains('open')) return; $('picBg').classList.remove('open'); if (picFrom) picFrom.focus({preventScroll:true}); }
